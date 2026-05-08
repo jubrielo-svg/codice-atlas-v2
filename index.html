@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CÓDICE ATLAS — Matriz de Ejecución ITHA</title>
+<meta name="description" content="Sistema de prescripción hipóxica personalizado basado en la Ingeniería de Tensión en Hipoxia Algorítmica (ITHA). Ecosistema KALLPA.">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="sections.css">
+<link rel="stylesheet" href="macro.css">
+<link rel="manifest" href="manifest.json">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<svg class="mbg" viewBox="0 0 1100 420" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">
+  <polygon points="550,0 420,120 300,175 170,215 0,255 0,420 1100,420 1100,255 930,215 800,175 680,120" fill="#c8a44a" opacity=".5"/>
+  <polygon points="550,35 400,148 270,198 140,235 0,268 0,420 1100,420 1100,268 960,235 830,198 700,148" fill="#2e5540"/>
+  <polygon points="550,70 430,165 310,208 180,243 0,278 0,420 1100,420 1100,278 920,243 790,208 670,165" fill="#1a3328"/>
+  <polygon points="542,0 526,20 510,42 494,30 478,56 550,0" fill="white" opacity=".5"/>
+</svg>
+
+<div class="app">
+
+<header class="hdr">
+  <div class="hdr-eye">Ecosistema Codice Atlas</div>
+  <div class="hdr-t">Matriz de ejecución disciplinar</div>
+</header>
+
+<nav class="nav" role="tablist">
+  <button class="nb act" onclick="showSec('calc')">⊕ UITHA</button>
+  <button class="nb" onclick="showSec('charts')">∿ Evolución</button>
+  <button class="nb" onclick="showSec('macro')">◷ Macrociclo</button>
+  <button class="nb" onclick="showSec('taxo')">◈ Taxonomía</button>
+  <button class="nb" onclick="showSec('science')">⬡ Ciencias</button>
+  <button class="nb" onclick="showSec('zones')">△ Zonas</button>
+</nav>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- SECTION: UITHA CALCULATOR              -->
+<!-- ═══════════════════════════════════════ -->
+<section id="calc" class="sec act">
+  <div class="pnl">
+    <div class="pnl-t">Calculadora UITHA — Umbral de Tensión en Hipoxia Algorítmica</div>
+    <div class="g2">
+      <div>
+        <label class="flabel">SpO₂ (%)</label>
+        <div class="frow"><input type="range" id="cSpo2" min="80" max="100" value="88" step=".5" oninput="calcUitha()"><span class="fval" id="cSpo2D">88.0%</span></div>
+        <p class="fhint">Medición en reposo con oxímetro</p>
+      </div>
+      <div>
+        <label class="flabel">HRV (ms)</label>
+        <div class="frow"><input type="range" id="cHrv" min="20" max="100" value="52" step="1" oninput="calcUitha()"><span class="fval" id="cHrvD">52 ms</span></div>
+        <p class="fhint">Variabilidad frecuencia cardíaca matinal</p>
+      </div>
+      <div>
+        <label class="flabel">Calidad de sueño (/10)</label>
+        <div class="frow"><input type="range" id="cSleep" min="4" max="10" value="7" step=".5" oninput="calcUitha()"><span class="fval" id="cSleepD">7.0</span></div>
+      </div>
+      <div>
+        <label class="flabel">Carga acumulada (UA)</label>
+        <div class="frow"><input type="range" id="cLoad" min="20" max="100" value="65" step="1" oninput="calcUitha()"><span class="fval" id="cLoadD">65</span></div>
+        <p class="fhint">RPE × minutos · últimas 3 sesiones</p>
+      </div>
+    </div>
+    <div class="g4" style="margin-top:18px;">
+      <div class="mc"><div class="mc-l">CRI</div><div class="mc-v" id="cCRI">—</div><div class="mc-s">Recuperación</div></div>
+      <div class="mc"><div class="mc-l">UITHA</div><div class="mc-v" id="cUITHA" style="color:var(--gold);">—</div><div class="mc-s">Umbral real</div></div>
+      <div class="mc"><div class="mc-l">Error Modelo Europeo</div><div class="mc-v" id="cEME" style="color:var(--red);">—</div><div class="mc-s">vs. 30% europeo</div></div>
+      <div class="mc"><div class="mc-l">Zona</div><div class="mc-v" id="cZONA" style="font-size:14px;">—</div><div class="mc-s">Estado del día</div></div>
+    </div>
+    <div class="fb" style="margin-top:16px;">
+      <div class="fb-t">UITHA = 0.30 × (SpO₂/100) × CRI</div>
+      <div class="fb-s" id="cTrace">CRI = 0.40·HRV_n + 0.35·Sueño_n + 0.25·Carga_n</div>
+    </div>
+    <div style="margin-top: 24px; text-align: center;">
+      <button class="btn" style="width: 100%; max-width: 400px; font-size: 14px; padding: 16px;" onclick="saveDailyRecord()">⎘ Guardar Registro del Día</button>
+      <p id="saveMsg" style="color:var(--green-pale); font-size:12px; margin-top:10px; display:none; font-family:'Space Mono',monospace;">✓ Registro guardado en memoria local.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- SECTION: EVOLUCIÓN (CHARTS)             -->
+<!-- ═══════════════════════════════════════ -->
+<section id="charts" class="sec">
+  <div class="pnl">
+    <div class="pnl-t">Evolución Biométrica — El Latido del Atleta</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:24px;font-style:italic;">Visualización de tu estado adaptativo. Los datos se guardan de forma segura en la memoria de tu dispositivo.</p>
+    
+    <div style="background:rgba(0,0,0,0.25); border:1px solid var(--border-s); border-radius:8px; padding:20px; position: relative; height: 350px;">
+      <canvas id="uithaChart"></canvas>
+    </div>
+
+    <div style="margin-top:24px; display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="font-family:'Cinzel',serif; font-size:16px; color:var(--gold-light);">Historial de Registros</h3>
+      <button class="btn btn-g" style="padding: 8px 16px; font-size: 11px;" onclick="clearHistory()">Borrar Historial</button>
+    </div>
+    
+    <div style="margin-top: 16px; overflow-x: auto;">
+      <table class="mac-summary-tbl" id="historyTable">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>SpO₂</th>
+            <th>HRV</th>
+            <th>CRI</th>
+            <th>UITHA</th>
+            <th>Zona</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody">
+          <!-- Populated via JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- SECTION: MACROCICLO                     -->
+<!-- ═══════════════════════════════════════ -->
+<section id="macro" class="sec">
+  <div id="macroContent"></div>
+</section>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- SECTION: TAXONOMÍA                      -->
+<!-- ═══════════════════════════════════════ -->
+<section id="taxo" class="sec">
+  <div id="taxoWiz">
+    <div style="text-align:center;margin-bottom:32px;">
+      <div class="wiz-title">Configura tu Perfil</div>
+      <div class="wiz-sub">La matriz se adapta completamente a ti</div>
+      <div class="wiz-progress">
+        <div class="wp act" id="wp1"></div><div class="wp" id="wp2"></div><div class="wp" id="wp3"></div><div class="wp" id="wp4"></div>
+      </div>
+    </div>
+    <div class="wiz-step show" id="ws1">
+      <div class="wiz-step-label">Paso 1 de 4 — ¿Cuál es tu rol?</div>
+      <div class="role-grid">
+        <div class="role-card" onclick="setRole('entrenador',this)">
+          <div class="role-icon">⌬</div><div class="role-name">Entrenador</div>
+          <div class="role-desc">Prescribo, monitoreo y ajusto la carga del equipo o del atleta.</div>
+        </div>
+        <div class="role-card" onclick="setRole('atleta',this)">
+          <div class="role-icon">⎈</div><div class="role-name">Deportista</div>
+          <div class="role-desc">Entreno, mido mi propio cuerpo y tomo decisiones en tiempo real.</div>
+        </div>
+      </div>
+    </div>
+    <div class="wiz-step" id="ws2">
+      <div class="wiz-step-label">Paso 2 de 4 — Categoría de deporte</div>
+      <div class="cat-grid">
+        <div class="cat-card" onclick="setCat('grupal',this)"><div class="cat-icon">⬡</div><div class="cat-name">Deportes Grupales</div><div class="cat-sports">Fútbol · Baloncesto · Rugby...</div></div>
+        <div class="cat-card" onclick="setCat('individual',this)"><div class="cat-icon">⎔</div><div class="cat-name">Deportes Individuales</div><div class="cat-sports">Atletismo · Natación · Combate...</div></div>
+        <div class="cat-card" onclick="setCat('montana',this)"><div class="cat-icon">◬</div><div class="cat-name">Deportes de Montaña</div><div class="cat-sports">Trail Running · Ciclismo...</div></div>
+      </div>
+    </div>
+    <div class="wiz-step" id="ws3">
+      <div class="wiz-step-label">Paso 3 de 4 — Deporte específico</div>
+      <div class="pnl">
+        <label class="flabel">Tu deporte</label>
+        <select id="sportSelect" style="margin-bottom:14px;"></select>
+        <label class="flabel">Zona altitudinal de entrenamiento</label>
+        <select id="zoneSelect">
+          <option value="baja">Baja (0–1,000 m) · SpO₂ 95–98%</option>
+          <option value="media">Media (1,000–2,000 m) · SpO₂ 91–94%</option>
+          <option value="alta">Alta (2,000–2,500 m) · SpO₂ 89–91%</option>
+          <option value="muyalta" selected>Muy Alta (2,500–3,000 m) · SpO₂ 87–89% · Pasto</option>
+          <option value="extrema">Extrema (3,000+ m) · SpO₂ 84–87% · Ipiales / Cumbal</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:space-between;">
+        <button class="btn btn-g" onclick="wizBack()">← Volver</button>
+        <button class="btn" onclick="wizNext3()">Continuar →</button>
+      </div>
+    </div>
+    <div class="wiz-step" id="ws4">
+      <div class="wiz-step-label">Paso 4 de 4 — Calibración biométrica</div>
+      <div class="pnl">
+        <p style="font-size:12px;color:var(--muted);margin-bottom:18px;font-style:italic;">Introduce tu UITHA del día para personalizar los modelos.</p>
+        <div class="g2">
+          <div>
+            <label class="flabel">UITHA del día (%)</label>
+            <div class="frow"><input type="range" id="wizUitha" min="5" max="25" value="13" step=".5" oninput="document.getElementById('wizUithaD').textContent=parseFloat(this.value).toFixed(1)+'%'"><span class="fval" id="wizUithaD">13.0%</span></div>
+          </div>
+          <div>
+            <label class="flabel">Periodo actual del macrociclo</label>
+            <select id="wizPeriod">
+              <option value="prep">A — Preparatorio</option>
+              <option value="comp">B — Competitivo</option>
+              <option value="trans">C — Transición</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:space-between;">
+        <button class="btn btn-g" onclick="wizBackTo(2)">← Volver</button>
+        <button class="btn" onclick="generateMatrix()">⊕ Generar mi Matriz →</button>
+      </div>
+    </div>
+  </div>
+  <div id="taxoDash" style="display:none;">
+    <div class="profile-hdr">
+      <div class="profile-badge"><div class="profile-badge-icon" id="dIcon">⌬</div><div class="profile-badge-label" id="dRole">Entrenador</div></div>
+      <div class="profile-info">
+        <div class="profile-name" id="dName">—</div>
+        <div class="profile-sport" id="dSport">—</div>
+        <div class="profile-intro" id="dIntro">—</div>
+        <span class="profile-change" onclick="resetMatrix()">↩ Cambiar perfil</span>
+      </div>
+    </div>
+    <div class="pnl" style="padding:16px 22px;margin-bottom:18px;">
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+        <div style="flex:1;min-width:160px;"><div class="mc-l" style="margin-bottom:4px;">UITHA del día</div><div style="font-family:'Cinzel',serif;font-size:32px;font-weight:700;" id="dUitha">—</div></div>
+        <div style="flex:2;min-width:200px;">
+          <div style="display:flex;height:10px;border-radius:5px;overflow:hidden;margin-bottom:6px;"><div id="dUithaBa" style="background:var(--green-light);transition:width .5s;"></div><div style="flex:1;background:var(--navy-light);"></div></div>
+          <div style="display:flex;justify-content:space-between;font-family:'Space Mono',monospace;font-size:8.5px;color:var(--muted);"><span>0%</span><span id="dUithaPos">—</span><span>30%</span></div>
+        </div>
+        <div><div class="mc-l">Periodo</div><div id="dPeriod" style="font-family:'Cinzel',serif;font-size:14px;color:var(--gold);"></div></div>
+        <div><div class="mc-l">Zona altitudinal</div><div id="dZoneLabel" style="font-family:'Cinzel',serif;font-size:14px;"></div></div>
+      </div>
+    </div>
+    <div class="model-tabs">
+      <div class="mt act" onclick="showModel('m1',this)"><div class="mt-num">Modelo I</div><div class="mt-name">Semáforo</div></div>
+      <div class="mt" onclick="showModel('m2',this)"><div class="mt-num">Modelo II</div><div class="mt-name">CRISMA</div></div>
+      <div class="mt" onclick="showModel('m3',this)"><div class="mt-num">Modelo III</div><div class="mt-name">Sesión</div></div>
+      <div class="mt" onclick="showModel('m4',this)"><div class="mt-num">Modelo IV</div><div class="mt-name">T:P</div></div>
+      <div class="mt" onclick="showModel('m5',this)"><div class="mt-num">Modelo V</div><div class="mt-name">Árbol</div></div>
+      <div class="mt" onclick="showModel('m6',this)"><div class="mt-num">Protocolos</div><div class="mt-name">Específicos</div></div>
+    </div>
+    <div id="m1" class="mp act"><div class="pnl"><div class="pnl-t">Modelo I — Semáforo ITHA · Decisión de Sesión</div><p style="font-size:12px;color:var(--muted);margin-bottom:18px;font-style:italic;" id="sem-intro">El semáforo ITHA traduce el valor numérico del umbral en una prescripción operativa clara.</p><div class="sem-grid" id="semGrid"></div><div class="ib" style="margin-top:16px;margin-bottom:0;" id="sem-active-block"></div></div></div>
+    <div id="m2" class="mp"><div class="pnl"><div class="pnl-t">Modelo II — Matriz CRISMA · CRI × SpO₂ → Prescripción</div><p style="font-size:12px;color:var(--muted);margin-bottom:14px;font-style:italic;">La Matriz CRISMA cruza recuperación del SNC con factor hipóxico ambiental. <strong style="color:var(--gold);">Tu posición actual aparece resaltada.</strong></p><div class="crisma-legend" id="crismaLegend"></div><div class="crisma-wrap"><div class="crisma" id="crismaGrid"></div></div><div class="crisma-tooltip" id="crismaTooltip"><div class="crisma-tt-left"><div class="crisma-tt-badge" id="ctt-badge"><div class="crisma-tt-code" id="ctt-code">A</div></div><div class="crisma-tt-codelabel" id="ctt-codelabel">DISPONIBILIDAD</div></div><div class="crisma-tt-right"><div class="crisma-tt-title" id="ctt-title">—</div><div class="crisma-tt-uitha" id="ctt-uitha">—</div><div class="crisma-tt-sub" id="ctt-sub">—</div><div class="crisma-tt-body" id="ctt-body">—</div></div></div></div></div>
+    <div id="m3" class="mp"><div class="pnl"><div class="pnl-t">Modelo III — Arquitectura de Sesión ITHA</div><div id="sessionContent"></div></div></div>
+    <div id="m4" class="mp"><div class="pnl"><div class="pnl-t">Modelo IV — Ratio Trabajo:Pausa (T:P)</div><div id="tpContent"></div></div></div>
+    <div id="m5" class="mp"><div class="pnl"><div class="pnl-t">Modelo V — Árbol de Decisión Intra-Sesión</div><div id="arbolContent"></div></div></div>
+    <div id="m6" class="mp"><div class="pnl"><div class="pnl-t">Protocolos Específicos por Deporte</div><div id="protoContent"></div></div></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- SECTION: CIENCIAS                       -->
+<!-- ═══════════════════════════════════════ -->
+<section id="science" class="sec">
+  <div class="sci-hero">
+    <div class="mac-hero-eye">LA CIENCIA DEL ITHA</div>
+    <div class="sci-hero-title">Bases Fisiológicas de la Hipoxia Andina</div>
+    <p class="sci-hero-desc" style="font-size:15px; max-width: 800px; margin-top:20px;">El ITHA no es una teoría especulativa: es la síntesis operativa de más de 40 años de investigación en fisiología de la altitud, abarcando desde los trabajos pioneros de <strong>Carlos Monge Medrano</strong> en Perú hasta los descubrimientos de <strong>Gregg Semenza, William Kaelin y Peter Ratcliffe</strong> (Premio Nobel de Fisiología 2019) sobre la cascada HIF.<br><br>Como investigador y creador de esta plataforma, mi objetivo al desarrollar el algoritmo ITHA ha sido tomar este profundo legado histórico y traducirlo en una herramienta de bioingeniería exacta. Cada pilar científico documenta un mecanismo biológico real que el atleta andino activa naturalmente. Hoy, a través de este modelo algorítmico de mi autoría, el UITHA nos permite dejar atrás las estimaciones y gestionar esa adaptación fisiológica con una precisión matemática absoluta.<br><br><span style="color:var(--gold); font-family:'Cinzel',serif; font-size:14px; letter-spacing:0.1em; display:block; margin-top:10px;">— Juan Gabriel López<br>Investigador Principal y Desarrollador del Algoritmo ITHA</span></p>
+  </div>
+
+  <div class="sci-pillar-nav" id="sciNav"></div>
+  <div id="sciPillars"></div>
+</section>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- SECTION: ZONAS                          -->
+<!-- ═══════════════════════════════════════ -->
+<section id="zones" class="sec">
+  <div class="pnl">
+    <div class="pnl-t">Atlas de Zonas Altitudinales — Fisiología por Estrato</div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:18px;font-style:italic;">Cada zona altitudinal tiene su propia fisiología, sus propios riesgos y sus propios protocolos. El UITHA se recalibra según la zona: lo que es seguro a 1.500 m puede ser peligroso a 3.200 m.</p>
+    <div id="zonesContent"></div>
+  </div>
+</section>
+
+<footer class="ftr">
+  <p>Sistema de prescripción hipoxica personalizado - ingeniería de tensión. By Juan Gabriel López</p>
+  <p style="font-family:'Space Mono',monospace; font-size:10px; letter-spacing:0.2em; margin-top:12px; color:var(--gold);">PASTO - COLOMBIA <br> 2026</p>
+</footer>
+
+</div><!-- .app -->
+
+<script src="macro-periods.js"></script>
+<script src="macro-engine.js"></script>
+<script src="taxo-engine.js"></script>
+<script src="science-zones.js"></script>
+<script src="charts-engine.js"></script>
+<script src="app.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').then(registration => {
+        console.log('ServiceWorker registration successful with scope: ', registration.scope);
+      }, err => {
+        console.log('ServiceWorker registration failed: ', err);
+      });
+    });
+  }
+</script>
+</body>
+</html>
